@@ -2,6 +2,7 @@ import { PermissionFlagsBits, type Message } from "discord.js";
 import {
   MAX_PER_GUILD,
   addSubscription,
+  isBotOwner,
   checkTargetChannel,
   displayOf,
   isForumLike,
@@ -9,7 +10,7 @@ import {
   removeSubscription,
 } from "./twitterWatcher.js";
 
-const PREFIX = "s.";
+export const TWITTER_COMMAND_NAMES: string[] = ["twitterset", "twitterdel", "twitterlist"];
 const USERNAME_RE = /^[A-Za-z0-9_]{1,15}$/;
 
 const USAGE = [
@@ -28,23 +29,18 @@ function parseChannelId(arg: string | undefined, fallback: string): string | nul
   return m ? m[1] : null;
 }
 
-/**
- * Twitter関連コマンドなら処理して true を返す。それ以外は false。
- * onMessageCreate の冒頭で: if (await handleTwitterCommand(message)) return;
- */
-async function handleTwitterCommandInner(message: Message): Promise<boolean> {
-  const content = message.content.trim();
-  if (message.author.bot || !message.guild || !content.startsWith(PREFIX)) return false;
+async function handleTwitterCommandInner(message: Message, commandText: string): Promise<boolean> {
+  if (message.author.bot || !message.guild) return false;
 
-  const [cmdRaw, ...args] = content.slice(PREFIX.length).trim().split(/\s+/);
+  const [cmdRaw, ...args] = commandText.trim().split(/\s+/);
   const cmd = cmdRaw?.toLowerCase();
-  if (cmd !== "twitterset" && cmd !== "twitterdel" && cmd !== "twitterlist") return false;
+  if (!cmd || !TWITTER_COMMAND_NAMES.includes(cmd)) return false;
 
   const reply = (content: string) =>
     message.reply({ content, allowedMentions: { repliedUser: false } });
 
-  // 監視はサーバー全体に影響するため、サーバー管理権限を必須にする
-  if (!message.member?.permissions.has(PermissionFlagsBits.ManageGuild)) {
+  // 監視はサーバー全体に影響するため、「サーバー管理」権限を持つ人か、Botオーナーのみ許可
+  if (!isBotOwner(message.author.id) && !message.member?.permissions.has(PermissionFlagsBits.ManageGuild)) {
     await reply("このコマンドには「サーバー管理」権限が必要です。");
     return true;
   }
@@ -97,9 +93,9 @@ async function handleTwitterCommandInner(message: Message): Promise<boolean> {
   return true;
 }
 
-export async function handleTwitterCommand(message: Message): Promise<boolean> {
+export async function handleTwitterCommand(message: Message, commandText: string): Promise<boolean> {
   try {
-    return await handleTwitterCommandInner(message);
+    return await handleTwitterCommandInner(message, commandText);
   } catch (e) {
     console.error("[twitter] コマンド処理エラー:", e);
     await message

@@ -9,6 +9,7 @@ import {
 import {
   MAX_PER_GUILD,
   addSubscription,
+  isBotOwner,
   checkTargetChannel,
   displayOf,
   isForumLike,
@@ -22,7 +23,8 @@ const USERNAME_RE = /^[A-Za-z0-9_]{1,15}$/;
 export const twitterSlashCommand = new SlashCommandBuilder()
   .setName("twitter")
   .setDescription("Twitter(X)の新規ツイート通知を設定します")
-  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  // ※ setDefaultMemberPermissions は付けない(付けると、管理権限のないオーナーが実行できなくなるため)。
+  //   権限チェックはハンドラ内で行う
   .setContexts(InteractionContextType.Guild)
   .addSubcommand((sub) =>
     sub
@@ -66,8 +68,8 @@ async function handleTwitterSlashInner(interaction: ChatInputCommandInteraction)
     return;
   }
 
-  // 登録時の権限設定はサーバー側で変更されうるため、念のため再確認
-  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+  // 「サーバー管理」権限を持つ人か、Botオーナーのみ許可
+  if (!isBotOwner(interaction.user.id) && !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
     await interaction.reply({
       content: "このコマンドには「サーバー管理」権限が必要です。",
       flags: MessageFlags.Ephemeral,

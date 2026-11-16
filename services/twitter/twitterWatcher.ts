@@ -20,6 +20,10 @@ export type Subscription = {
 /** 表示用のユーザー名 */
 export const displayOf = (s: Subscription): string => s.displayName ?? s.username;
 
+/** Botのオーナー(環境変数 OWNER_ID)か。OWNER_ID が未設定なら常に false */
+export const isBotOwner = (userId: string): boolean =>
+  !!process.env.OWNER_ID && userId === process.env.OWNER_ID;
+
 type Store = {
   subs: Subscription[];
   /** username -> 既読ツイートID */
@@ -29,6 +33,8 @@ type Store = {
 // ===== 設定(環境変数) =====
 const RSSHUB_URL = (process.env.RSSHUB_URL ?? "http://rsshub:1200").replace(/\/$/, "");
 const INTERVAL_SEC = Number(process.env.TWEET_INTERVAL_SEC ?? 300);
+// RSSHubのTwitterルートに付ける追加パラメータ(例: リプライを含める設定)。未設定なら付けない
+const ROUTE_PARAMS = (process.env.TWITTER_ROUTE_PARAMS ?? "").trim().replace(/^\/+/, "");
 
 export const MAX_PER_GUILD = 10; // 1サーバーあたりの監視上限
 const MAX_SEEN = 100;
@@ -93,16 +99,17 @@ const deleteSeen = (username: string) => enqueue(() => gas("delete", `seen:${use
 
 // ===== フィード取得 =====
 async function fetchItems(username: string) {
-  const feed = await parser.parseURL(`${RSSHUB_URL}/twitter/user/${username}`);
+  const feedUrl = `${RSSHUB_URL}/twitter/user/${username}${ROUTE_PARAMS ? `/${ROUTE_PARAMS}` : ""}`;
+  const feed = await parser.parseURL(feedUrl);
   return feed.items
     .map((i) => ({ id: i.guid ?? i.link ?? "", link: i.link ?? "", title: i.title ?? "" }))
     .filter((i) => i.id && i.link);
 }
 
-// x.com / twitter.com 等のURLを fixupx.com に置換
+// x.com / twitter.com 等のURLを fxtwitter.com に置換
 function toFxUrl(link: string): string | null {
   const m = link.match(/^https?:\/\/[^/]+\/([^/]+\/status\/\d+)/);
-  return m ? `https://fixupx.com/${m[1]}` : null;
+  return m ? `https://fxtwitter.com/${m[1]}` : null;
 }
 
 /** フォーラム / メディアチャンネルか(これらには直接メッセージを送れず、投稿(スレッド)を作成する) */

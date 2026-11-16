@@ -7,7 +7,8 @@ import { askAI } from "../ai.js";
 import { searchCharacter } from "../services/characterSearch.js";
 import { formatEnemySingle } from "../services/enemyFormat.js";
 import { searchEnemy } from "../services/enemySearch.js";
-import { handleTwitterCommand } from "../services/twitter/twitterCommand.js";
+
+import { handleTwitterCommand, TWITTER_COMMAND_NAMES } from "../services/twitter/twitterCommand.js";
 
 import { searchMusic, MusicEntry } from "../services/musicSearch.js";
 
@@ -102,10 +103,10 @@ export async function onMessageCreate(message: Message) {
   // =================================================
   // s.twitterset / s.twitterdel / s.twitterlist
   // =================================================
-  if (["twitterset", "twitterdel", "twitterlist"].includes(commandName)) {
-    await handleTwitterCommand(message);
+  if (TWITTER_COMMAND_NAMES.includes(commandName)) {
+    await handleTwitterCommand(message, cleanText);
     return;
-  }
+  } 
 
   // =================================================
   // s.ai AI雑談
