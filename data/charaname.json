@@ -3949,7 +3949,8 @@
     "id": 451,
     "names": [
       "うしわか丸",
-      "巨大神兵ベンケイ"
+      "巨大神兵ベンケイ",
+      "巨大神機ビッグバンベンケイ"
     ],
     "url": "https://jarjarblink.github.io/JDB/u000.html?cc=ja&unit=451"
   },
@@ -7602,10 +7603,42 @@
     "url": "https://jarjarblink.github.io/JDB/u000.html?cc=ja&unit=886"
   },
   {
-    "id": 886,
+    "id": 887,
     "names": [
       "精霊（エターニス）"
     ],
-    "url": "https://jarjarblink.github.io/JDB/u000.html?cc=ja&unit=886"
+    "url": "https://jarjarblink.github.io/JDB/u000.html?cc=ja&unit=887"
+  },
+  {
+    "id": 888,
+    "names": [
+      "幼獣アル",
+      "神獣アルミス"
+    ],
+    "url": "https://jarjarblink.github.io/JDB/u000.html?cc=ja&unit=888"
+  },
+  {
+    "id": 889,
+    "names": [
+      "恋慕の狐娘ヒメユリ",
+      "恋煩いの狐姫ヒメユリ"
+    ],
+    "url": "https://jarjarblink.github.io/JDB/u000.html?cc=ja&unit=889"
+  },
+  {
+    "id": 890,
+    "names": [
+      "チョコボックスネコ",
+      "チョコボックス金ネコ"
+    ],
+    "url": "https://jarjarblink.github.io/JDB/u000.html?cc=ja&unit=890"
+  },
+  {
+    "id": 891,
+    "names": [
+      "ネコ大根",
+      "ネコ大根餅"
+    ],
+    "url": "https://jarjarblink.github.io/JDB/u000.html?cc=ja&unit=891"
   }
 ]
